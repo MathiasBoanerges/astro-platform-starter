@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { listPosts, NETWORKS, STATUSES } from '../../lib/posts';
+import { aiConfigured } from '../../lib/ai';
+import PostList from '../../components/admin/PostList.tsx';
+
+export const prerender = false;
+
+const posts = await listPosts();
+const counts = Object.fromEntries(STATUSES.map((s) => [s.id, posts.filter((p) => p.status === s.id).length]));
+---
+
+<Layout title="Posts" admin>
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+            <h1>Posts</h1>
+            <p class="mt-2 text-sm text-ink/60">
+                {STATUSES.map((s) => `${counts[s.id]} ${s.label.toLowerCase()}`).join(' · ')}
+            </p>
+        </div>
+        <a href="/admin/editor" class="btn">+ Nuevo post</a>
+    </div>
+    {
+        !aiConfigured() && (
+            <div class="p-4 mb-6 text-sm border rounded-lg border-amber-200 bg-amber-50 text-amber-900">
+                La IA está desactivada: falta la variable <code>ANTHROPIC_API_KEY</code> en Netlify. Puedes crear posts manualmente mientras tanto.
+            </div>
+        )
+    }
+    <PostList client:load posts={posts} networks={NETWORKS} statuses={STATUSES} />
+</Layout>

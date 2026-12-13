@@ -2,77 +2,88 @@
 
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-primary: #f67280;
-    --color-primary-content: #101828;
-    --color-complementary: #355c7d;
-    --background-image-noise: linear-gradient(
-            to bottom,
-            color-mix(in oklab, var(--color-gray-950) 0%, transparent),
-            color-mix(in oklab, var(--color-gray-950) 100%, transparent)
-        ),
-        url('/images/noise.png');
+    /* Colores de marca Soluquing: ajusta estos valores con los códigos exactos de tu marca. */
+    --color-brand: #0b5cad;
+    --color-brand-dark: #083f77;
+    --color-brand-light: #e8f1fb;
+    --color-ink: #0f1f33;
 }
 
 @layer base {
+    body {
+        @apply bg-white text-ink;
+    }
+
     h1 {
-        @apply text-4xl font-bold tracking-tight sm:text-5xl;
+        @apply text-3xl font-bold tracking-tight sm:text-4xl text-ink;
     }
 
     h2 {
-        @apply text-2xl font-bold sm:text-3xl;
+        @apply text-2xl font-bold text-ink;
     }
 
-    a:not(.btn) {
-        @apply underline transition hover:opacity-80;
+    label {
+        @apply block text-sm font-medium text-ink/80;
     }
 
-    pre {
-        @apply p-6 overflow-x-auto rounded-lg;
-    }
-
-    :not(pre) > code {
-        @apply px-1 py-0.5 font-mono rounded bg-gray-900 text-primary;
-        font-size: 0.9em;
+    input[type='text'],
+    input[type='password'],
+    textarea,
+    select {
+        @apply w-full px-3 py-2 mt-1 text-sm bg-white border rounded-md border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand;
     }
 }
 
 @layer components {
-    .markdown {
-        > * {
-            @apply my-6;
-        }
-
-        :where(h1, h2) {
-            @apply mt-12 mb-6;
-        }
-
-        > :first-child {
-            @apply mt-0;
-        }
-
-        > :last-child {
-            @apply mb-0;
-        }
-    }
-
     .btn {
-        @apply inline-flex items-center justify-center gap-2 bg-primary text-primary-content cursor-pointer text-center font-semibold no-underline transition-colors;
-        padding: var(--btn-py, 0.875rem) var(--btn-px, 1.25rem);
-        font-size: var(--btn-font-size, 0.875rem);
-        border-radius: var(--btn-border-radius, 0.25rem);
-
-        &:hover {
-            @apply bg-primary/85;
-        }
-
-        &:disabled {
-            @apply text-gray-400 bg-gray-700;
-        }
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white no-underline transition-colors rounded-md cursor-pointer bg-brand hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-slate-300;
     }
 
-    .btn-lg {
-        --btn-font-size: 1.125rem;
-        --btn-px: 1.5rem;
-        --btn-py: 1.125rem;
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold no-underline transition-colors bg-white border rounded-md cursor-pointer text-brand border-brand/40 hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-red-700 transition-colors bg-white border border-red-200 rounded-md cursor-pointer hover:bg-red-50;
+    }
+
+    .card {
+        @apply bg-white border rounded-xl border-slate-200 shadow-sm;
+    }
+
+    .prose-blog {
+        @apply leading-relaxed text-ink/90;
+
+        > * {
+            @apply my-5;
+        }
+
+        h2 {
+            @apply mt-10 mb-4 text-xl font-bold sm:text-2xl;
+        }
+
+        h3 {
+            @apply mt-8 mb-3 text-lg font-semibold;
+        }
+
+        ul {
+            @apply pl-6 list-disc;
+        }
+
+        ol {
+            @apply pl-6 list-decimal;
+        }
+
+        li {
+            @apply my-1;
+        }
+
+        a {
+            @apply underline text-brand;
+        }
+
+        strong {
+            @apply font-semibold text-ink;
+        }
     }
 }
