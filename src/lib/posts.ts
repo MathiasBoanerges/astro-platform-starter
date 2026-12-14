@@ -35,6 +35,8 @@ export interface Post {
     texts: Partial<Record<Network, string>>;
     hashtags: string[];
     networks: Network[];
+    /** Productos del catálogo que el post promociona. */
+    productIds: string[];
     template: ImageTemplate;
     hasImage: boolean;
     status: PostStatus;
@@ -74,7 +76,10 @@ export async function listPosts(): Promise<Post[]> {
     const store = postsStore();
     const { blobs } = await store.list();
     const posts = await Promise.all(blobs.map(({ key }) => store.get(key, { type: 'json' }) as Promise<Post | null>));
-    return posts.filter((p): p is Post => !!p).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return posts
+        .filter((p): p is Post => !!p)
+        .map((p) => ({ ...p, productIds: p.productIds ?? [] }))
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function listPublished(): Promise<Post[]> {

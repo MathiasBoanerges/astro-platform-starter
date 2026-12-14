@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ImageTemplate, Network, Post, PostStatus } from '../../lib/posts';
+import type { Product } from '../../lib/products';
 import { renderPostImage } from './renderImage';
 
 interface Props {
@@ -7,7 +8,21 @@ interface Props {
     networks: { id: Network; label: string; limit?: number }[];
     statuses: { id: PostStatus; label: string }[];
     aiEnabled: boolean;
+    products: Product[];
+    siteHost: string;
 }
+
+/** Ideas de temas de química para empezar rápido (sin IA). */
+const QUICK_TOPICS = [
+    'Qué significa el pH de un limpiador y por qué importa',
+    'Por qué nunca debes mezclar cloro con amoníaco',
+    'Desengrasantes alcalinos vs. solventes: cuál usar y cuándo',
+    'Cómo leer una ficha de datos de seguridad (FDS)',
+    'Dureza del agua: cómo afecta a la limpieza y a los equipos',
+    'Almacenamiento seguro de químicos: compatibilidades',
+    'Desinfectar no es lo mismo que limpiar: la química detrás',
+    'Cómo diluir correctamente un concentrado químico'
+];
 
 const LAYOUTS: { id: ImageTemplate['layout']; label: string }[] = [
     { id: 'titular', label: 'Titular (fondo azul)' },
@@ -15,7 +30,7 @@ const LAYOUTS: { id: ImageTemplate['layout']; label: string }[] = [
     { id: 'consejo', label: 'Consejo de seguridad' }
 ];
 
-export default function PostEditor({ initial, networks, statuses, aiEnabled }: Props) {
+export default function PostEditor({ initial, networks, statuses, aiEnabled, products, siteHost }: Props) {
     const [id, setId] = useState(initial?.id);
     const [topic, setTopic] = useState(initial?.topic ?? '');
     const [notes, setNotes] = useState('');
@@ -29,6 +44,9 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
     );
     const [status, setStatus] = useState<PostStatus>(initial?.status ?? 'borrador');
     const [slug, setSlug] = useState(initial?.slug ?? '');
+    const [productIds, setProductIds] = useState<string[]>(initial?.productIds ?? []);
+    const [ideas, setIdeas] = useState<{ topic: string; productIds: string[] }[]>([]);
+    const [suggesting, setSuggesting] = useState(false);
 
     const [generating, setGenerating] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -37,8 +55,32 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
-        if (canvasRef.current) renderPostImage(canvasRef.current, template);
+        if (canvasRef.current) renderPostImage(canvasRef.current, template, siteHost);
     }, [template]);
+
+    function toggleProduct(id: string) {
+        setProductIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-5)));
+    }
+
+    function pickIdea(idea: { topic: string; productIds: string[] }) {
+        setTopic(idea.topic);
+        if (idea.productIds.length) setProductIds(idea.productIds);
+    }
+
+    async function suggest() {
+        setSuggesting(true);
+        setMessage(null);
+        try {
+            const res = await fetch('/api/admin/suggest', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error ?? 'No se pudieron sugerir temas.');
+            setIdeas(data.ideas);
+        } catch (e) {
+            setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
+        } finally {
+            setSuggesting(false);
+        }
+    }
 
     const tagList = hashtags
         .split(/[,\s]+/)
@@ -61,7 +103,7 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
             const res = await fetch('/api/admin/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ topic, notes, networks: selected })
+                body: JSON.stringify({ topic, notes, networks: selected, productIds })
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error ?? 'No se pudo generar.');
@@ -85,10 +127,10 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
             const form = new FormData();
             form.set(
                 'post',
-                JSON.stringify({ id, slug, topic, title, excerpt, texts, hashtags: tagList, networks: selected, template, status })
+                JSON.stringify({ id, slug, topic, title, excerpt, texts, hashtags: tagList, networks: selected, productIds, template, status })
             );
             if (imageDirty && canvasRef.current) {
-                await renderPostImage(canvasRef.current, template);
+                await renderPostImage(canvasRef.current, template, siteHost);
                 const blob = await new Promise<Blob | null>((r) => canvasRef.current!.toBlob(r, 'image/png'));
                 if (blob) form.set('image', blob, 'post.png');
             }
@@ -160,7 +202,30 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
 
             {/* 1. Generación */}
             <section className="p-6 space-y-4 card">
-                <h2 className="text-lg">1. Tema y redes</h2>
+                <h2 className="text-lg">1. Tema, productos y redes</h2>
+                <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-ink/80">Ideas de temas de química</span>
+                        {aiEnabled && (
+                            <button type="button" className="text-sm font-semibold cursor-pointer text-brand hover:underline disabled:opacity-50" onClick={suggest} disabled={suggesting}>
+                                {suggesting ? 'Pensando…' : '✦ Sugerir temas para mis productos'}
+                            </button>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                        {(ideas.length ? ideas : QUICK_TOPICS.map((t) => ({ topic: t, productIds: [] }))).map((idea) => (
+                            <button
+                                type="button"
+                                key={idea.topic}
+                                onClick={() => pickIdea(idea)}
+                                className="px-3 py-1.5 text-left text-xs rounded-lg border cursor-pointer border-slate-200 bg-slate-50 hover:border-brand hover:bg-brand-light"
+                            >
+                                {idea.topic}
+                                {idea.productIds.length > 0 && <span className="ml-1 text-brand">· {idea.productIds.length} producto(s)</span>}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <label>
                     Tema del post
                     <input
@@ -179,6 +244,26 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled }: P
                         placeholder="Producto a destacar, público, oferta, datos que deben aparecer…"
                     />
                 </label>
+                <fieldset>
+                    <legend className="text-sm font-medium text-ink/80">Productos a promocionar (hasta 5)</legend>
+                    {products.length === 0 ? (
+                        <p className="mt-2 text-sm text-ink/60">
+                            Aún no hay productos en el catálogo. <a href="/admin/productos" className="text-brand">Agrega tus productos</a> para que los posts los promocionen; mientras tanto se promociona el sitio en general.
+                        </p>
+                    ) : (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            {products.map((p) => (
+                                <label
+                                    key={p.id}
+                                    className={`!mt-0 cursor-pointer px-3 py-1.5 rounded-full border text-sm ${productIds.includes(p.id) ? 'bg-brand text-white border-brand' : 'bg-white border-slate-300'}`}
+                                >
+                                    <input type="checkbox" className="sr-only" checked={productIds.includes(p.id)} onChange={() => toggleProduct(p.id)} />
+                                    {p.name}
+                                </label>
+                            ))}
+                        </div>
+                    )}
+                </fieldset>
                 <fieldset>
                     <legend className="text-sm font-medium text-ink/80">Redes</legend>
                     <div className="flex flex-wrap gap-2 mt-2">

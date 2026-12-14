@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { listProducts } from '../../lib/products';
+import ProductManager from '../../components/admin/ProductManager.tsx';
+
+export const prerender = false;
+
+const products = await listProducts();
+---
+
+<Layout title="Productos" admin>
+    <div class="mb-8">
+        <h1>Productos</h1>
+        <p class="mt-2 text-sm text-ink/60">El catálogo aparece en el sitio público y la IA lo usa para promocionar los productos en cada post.</p>
+    </div>
+    <ProductManager client:load initial={products} />
+</Layout>

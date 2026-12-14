@@ -78,7 +78,7 @@ function molecule(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
     ctx.restore();
 }
 
-export async function renderPostImage(canvas: HTMLCanvasElement, t: ImageTemplate) {
+export async function renderPostImage(canvas: HTMLCanvasElement, t: ImageTemplate, siteHost = '') {
     const W = 1080;
     const H = t.format === 'vertical' ? 1350 : 1080;
     canvas.width = W;
@@ -175,6 +175,7 @@ export async function renderPostImage(canvas: HTMLCanvasElement, t: ImageTemplat
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     ctx.fillStyle = dark ? 'rgba(255,255,255,0.8)' : 'rgba(15,31,51,0.6)';
-    ctx.fillText('Soluciones químicas', W - pad, footerY + logoH / 2);
+    // Promociona el sitio en cada imagen.
+    ctx.fillText(siteHost || 'Soluciones químicas', W - pad, footerY + logoH / 2);
     ctx.textAlign = 'left';
 }

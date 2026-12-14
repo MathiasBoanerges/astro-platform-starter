@@ -33,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
         texts: input.texts ?? {},
         hashtags: (input.hashtags ?? []).map((h) => String(h).replace(/^#/, '')).filter(Boolean),
         networks: (input.networks ?? []).filter((n) => validNetworks.has(n)),
+        productIds: (input.productIds ?? []).map(String).slice(0, 10),
         template: input.template ?? { layout: 'titular', headline: input.title, subtitle: '', format: 'cuadrado' },
         hasImage: existing?.hasImage ?? false,
         status,

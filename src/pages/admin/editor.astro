@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { getPost, NETWORKS, STATUSES } from '../../lib/posts';
 import { aiConfigured } from '../../lib/ai';
+import { listActiveProducts } from '../../lib/products';
+import { siteUrl } from '../../lib/site';
 import PostEditor from '../../components/admin/PostEditor.tsx';
 
 export const prerender = false;
@@ -9,8 +11,10 @@ export const prerender = false;
 const id = Astro.url.searchParams.get('id');
 const post = id ? await getPost(id) : null;
 if (id && !post) return Astro.redirect('/admin');
+const products = await listActiveProducts();
+const siteHost = new URL(siteUrl(Astro.url.origin)).host.replace(/^www\./, '');
 ---
 
 <Layout title={post ? 'Editar post' : 'Nuevo post'} admin>
-    <PostEditor client:load initial={post} networks={NETWORKS} statuses={STATUSES} aiEnabled={aiConfigured()} />
+    <PostEditor client:load initial={post} networks={NETWORKS} statuses={STATUSES} aiEnabled={aiConfigured()} products={products} siteHost={siteHost} />
 </Layout>

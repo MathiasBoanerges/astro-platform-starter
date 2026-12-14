@@ -18,6 +18,7 @@ const { admin = false } = Astro.props;
                 admin ? (
                     <>
                         <li><a href="/admin" class="px-3 py-2 rounded-md hover:bg-brand-light">Posts</a></li>
+                        <li><a href="/admin/productos" class="px-3 py-2 rounded-md hover:bg-brand-light">Productos</a></li>
                         <li><a href="/admin/editor" class="btn">+ Nuevo post</a></li>
                         <li><a href="/" class="px-3 py-2 rounded-md hover:bg-brand-light">Ver sitio</a></li>
                         <li>
@@ -29,6 +30,7 @@ const { admin = false } = Astro.props;
                 ) : (
                     <>
                         <li><a href="/" class="px-3 py-2 rounded-md hover:bg-brand-light">Publicaciones</a></li>
+                        <li><a href="/productos" class="px-3 py-2 rounded-md hover:bg-brand-light">Productos</a></li>
                         <li><a href="/admin" class="btn-outline">Equipo</a></li>
                     </>
                 )

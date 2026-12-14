@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { listPublished } from '../lib/posts';
+import { listActiveProducts, type Product } from '../lib/products';
+import ProductCard from '../components/ProductCard.astro';
+import ContactCta from '../components/ContactCta.astro';
 
 export const prerender = false;
 
@@ -9,6 +12,12 @@ try {
     posts = await listPublished();
 } catch (e) {
     console.error('No se pudieron leer los posts', e);
+}
+let products: Product[] = [];
+try {
+    products = (await listActiveProducts()).slice(0, 6);
+} catch (e) {
+    console.error('No se pudieron leer los productos', e);
 }
 const fmt = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -19,9 +28,13 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate'
         <p class="mb-2 text-sm font-semibold tracking-wider uppercase text-white/70">Soluquing</p>
         <h1 class="max-w-2xl text-white">Conocimiento técnico en soluciones químicas</h1>
         <p class="max-w-2xl mt-4 text-white/85">Guías, fichas prácticas y buenas prácticas de seguridad para la industria, el mantenimiento y la limpieza profesional.</p>
+        <div class="flex flex-wrap gap-3 mt-6">
+            <a href="/productos" class="btn !bg-white !text-brand hover:!bg-brand-light">Ver productos</a>
+            <a href="#publicaciones" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white no-underline border rounded-md border-white/50 hover:bg-white/10">Leer artículos</a>
+        </div>
     </section>
 
-    <h2 class="mb-6">Publicaciones</h2>
+    <h2 id="publicaciones" class="mb-6">Publicaciones</h2>
     {
         posts.length === 0 ? (
             <p class="p-8 text-center card text-ink/60">Aún no hay publicaciones. ¡Vuelve pronto!</p>
@@ -44,4 +57,19 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate'
             </div>
         )
     }
+
+    {
+        products.length > 0 && (
+            <section class="mt-16">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+                    <h2>Nuestros productos</h2>
+                    <a href="/productos" class="text-sm font-semibold text-brand">Ver catálogo completo →</a>
+                </div>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {products.map((product) => <ProductCard product={product} />)}
+                </div>
+            </section>
+        )
+    }
+    <ContactCta />
 </Layout>
