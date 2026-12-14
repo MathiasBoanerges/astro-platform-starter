@@ -1,9 +1,10 @@
 ---
-
+const year = new Date().getFullYear();
 ---
 
-<footer class="pt-16 pb-12 sm:pt-24 sm:pb-16">
-    <p class="text-sm">
-        <a href="https://docs.netlify.com/frameworks/astro/" class="decoration-dashed text-primary underline-offset-8"> Astro on Netlify </a>
-    </p>
+<footer class="mt-20 border-t border-slate-200 bg-brand-light/50">
+    <div class="flex flex-wrap justify-between max-w-6xl gap-4 px-6 py-8 mx-auto text-sm text-ink/70">
+        <p>© {year} Soluquing · Soluciones químicas</p>
+        <p>Contenido técnico con fines informativos. Consulta siempre la ficha de datos de seguridad del producto.</p>
+    </div>
 </footer>

@@ -1,5 +1,5 @@
 ---
-import '../../src/styles/globals.css';
+import '../styles/globals.css';
 import '@fontsource-variable/inter/wght.css';
 import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
@@ -7,28 +7,35 @@ import Footer from '../components/Footer.astro';
 
 interface Props {
     title: string;
+    description?: string;
+    image?: string;
+    admin?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, description = 'Soluciones químicas para la industria: guías técnicas, seguridad y buenas prácticas.', image, admin = false } = Astro.props;
+const fullTitle = title === 'Soluquing' ? title : `${title} · Soluquing`;
+const imageUrl = image ? new URL(image, Astro.url).toString() : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es">
     <head>
         <meta charset="UTF-8" />
-        <title>{title}</title>
-        <meta name="viewport" content="width=device-width" />
-        <meta name="generator" content={Astro.generator} />
+        <title>{fullTitle}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={description} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        {imageUrl && <meta property="og:image" content={imageUrl} />}
+        {admin && <meta name="robots" content="noindex" />}
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="preload" as="font" type="font/woff2" href={interWoff2} crossorigin />
     </head>
-    <body class="antialiased text-white bg-complementary">
-        <div class="flex flex-col min-h-screen px-6 bg-noise sm:px-12">
-            <div class="flex flex-col w-full max-w-5xl mx-auto grow">
-                <Header />
-                <main class="grow"><slot /></main>
-                <Footer />
-            </div>
+    <body class="antialiased">
+        <div class="flex flex-col min-h-screen">
+            <Header admin={admin} />
+            <main class="w-full max-w-6xl px-6 py-10 mx-auto grow"><slot /></main>
+            <Footer />
         </div>
     </body>
 </html>

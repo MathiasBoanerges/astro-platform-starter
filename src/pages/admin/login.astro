@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { isConfigured } from '../../lib/auth';
+
+export const prerender = false;
+
+const error = Astro.url.searchParams.has('error');
+const next = Astro.url.searchParams.get('next') ?? '/admin';
+const configured = isConfigured();
+---
+
+<Layout title="Acceso del equipo" admin>
+    <div class="max-w-sm p-8 mx-auto mt-10 card">
+        <h1 class="text-2xl">Acceso del equipo</h1>
+        {
+            configured ? (
+                <form method="post" action="/api/login" class="mt-6 space-y-4">
+                    <input type="hidden" name="next" value={next} />
+                    <label>
+                        Contraseña
+                        <input type="password" name="password" required autofocus autocomplete="current-password" />
+                    </label>
+                    {error && <p class="text-sm text-red-700">Contraseña incorrecta.</p>}
+                    <button class="w-full btn">Entrar</button>
+                </form>
+            ) : (
+                <p class="mt-4 text-sm text-ink/70">
+                    El panel aún no tiene contraseña. Configura la variable <code>ADMIN_PASSWORD</code> en Netlify (Site configuration → Environment variables) y vuelve a desplegar.
+                </p>
+            )
+        }
+    </div>
+</Layout>

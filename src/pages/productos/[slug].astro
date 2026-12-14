@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { getProductBySlug } from '../../lib/products';
+import { listPublished } from '../../lib/posts';
+
+export const prerender = false;
+
+const product = await getProductBySlug(Astro.params.slug!);
+if (!product) return new Response('Producto no encontrado', { status: 404 });
+
+const related = (await listPublished()).filter((p) => p.productIds.includes(product.id)).slice(0, 6);
+const uses = product.uses.split('\n').map((u) => u.trim()).filter(Boolean);
+---
+
+<Layout title={product.name} description={product.description}>
+    <a href="/productos" class="text-sm no-underline text-brand hover:underline">← Todos los productos</a>
+    <div class="max-w-3xl mt-4">
+        <span class="px-2 py-0.5 text-xs font-semibold rounded bg-brand-light text-brand">{product.category}</span>
+        <h1 class="mt-3">{product.name}</h1>
+        {product.description && <p class="mt-4 text-lg text-ink/80 whitespace-pre-line">{product.description}</p>}
+
+        <div class="grid gap-6 mt-8 sm:grid-cols-2">
+            {
+                uses.length > 0 && (
+                    <div class="p-5 card">
+                        <h2 class="mb-3 text-base">Usos y aplicaciones</h2>
+                        <ul class="pl-5 space-y-1 text-sm list-disc text-ink/80">
+                            {uses.map((u) => <li>{u}</li>)}
+                        </ul>
+                    </div>
+                )
+            }
+            <div class="p-5 space-y-3 text-sm card">
+                {product.presentations && (<p><span class="block font-semibold">Presentaciones</span>{product.presentations}</p>)}
+                {product.price && (<p><span class="block font-semibold">Precio</span>{product.price}</p>)}
+                <p class="text-xs text-ink/60">Solicita la ficha técnica y la ficha de datos de seguridad (FDS) antes de su uso.</p>
+            </div>
+        </div>
+    </div>
+
+    <ContactCta title={`¿Te interesa ${product.name}?`} message={`Hola Soluquing, quiero cotizar: ${product.name}`} />
+
+    {
+        related.length > 0 && (
+            <section class="mt-12">
+                <h2 class="mb-4 text-xl">Artículos relacionados</h2>
+                <ul class="space-y-2">
+                    {related.map((p) => (
+                        <li><a href={`/blog/${p.slug}`} class="text-brand">{p.title}</a></li>
+                    ))}
+                </ul>
+            </section>
+        )
+    }
+</Layout>

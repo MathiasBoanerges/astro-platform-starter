@@ -1,51 +1,41 @@
-# Astro on Netlify Platform Starter
+# Soluquing · Creador de posts
 
-[Live Demo](https://astro-platform-starter.netlify.app/)
+Aplicación para crear posts de Instagram, Facebook, LinkedIn, X y blog con la marca Soluquing.
 
-A modern starter based on Astro.js, Tailwind, and [Netlify Core Primitives](https://docs.netlify.com/core/overview/#develop) (Edge Functions, Image CDN, Blob Store).
+Cada post trata un **tema de química** y a la vez **promociona el sitio y los productos** de Soluquing.
 
-## Astro Commands
+- **Sitio público**: inicio con artículos y productos destacados, blog (`/blog/<slug>`) y catálogo (`/productos`). Cada artículo muestra los productos mencionados y un botón de contacto; cada producto lista los artículos que lo mencionan.
+- **Panel del equipo** (`/admin`, con contraseña):
+  - **Productos** (`/admin/productos`): catálogo con nombre, categoría, descripción, usos, presentaciones y precio.
+  - **Posts**: crear, editar, organizar por estado (borrador, listo, publicado) y eliminar.
+- **Texto con IA**: eliges un tema de química (o pides ideas a la IA según tus productos), los productos a promocionar y las redes. Claude redacta título, resumen, texto por red y hashtags, con explicación química, consejos de seguridad y llamada a la acción con enlaces al sitio y a cada producto.
+- **Imagen con plantilla**: 3 plantillas de marca (titular, dato técnico, consejo de seguridad), cuadrada o vertical, con el logo y la dirección del sitio. Se descarga como PNG.
 
-All commands are run from the root of the project, from a terminal:
+Hecha con Astro, React y Tailwind, y se publica en Netlify. Los datos se guardan en Netlify Blobs.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Configuración en Netlify
 
-## Deploying to Netlify
+En **Site configuration → Environment variables** agrega:
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/netlify-templates/astro-platform-starter)
+| Variable | Para qué |
+|---|---|
+| `ADMIN_PASSWORD` | Contraseña del panel `/admin`. Si la cambias, se cierran todas las sesiones. |
+| `ANTHROPIC_API_KEY` | Clave de la API de Claude. Sin ella la app funciona, pero hay que escribir los textos a mano. Se obtiene en https://platform.claude.com (API Keys). |
+| `CONTACT_WHATSAPP` | (Opcional) Número de WhatsApp con código de país, p. ej. `+52 55 1234 5678`. Activa los botones "Escribir por WhatsApp". |
+| `CONTACT_EMAIL` | (Opcional) Correo de ventas para el botón "Enviar correo". |
+| `SITE_URL` | (Opcional) Tu dominio propio, p. ej. `https://www.soluquing.com`. Si no lo pones se usa la dirección de Netlify. Aparece en las imágenes y en los enlaces que escribe la IA. |
 
-## Developing Locally
+Después vuelve a desplegar el sitio.
 
-| Prerequisites                                                                |
-| :--------------------------------------------------------------------------- |
-| [Node.js](https://nodejs.org/) v18.14+.                                      |
-| (optional) [nvm](https://github.com/nvm-sh/nvm) for Node version management. |
+## Personalizar la marca
 
-1. Clone this repository, then run `npm install` in its root directory.
+- **Logo**: reemplaza `public/logo.svg` por tu logo. Si es PNG, súbelo como `public/logo.png` y cambia la ruta en `src/components/Logo.astro` y en `src/components/admin/renderImage.ts`.
+- **Colores**: `--color-brand*` en `src/styles/globals.css` y las constantes al inicio de `src/components/admin/renderImage.ts`.
+- **Tono de la IA**: `BRAND_VOICE` en `src/lib/ai.ts`.
 
-2. For the starter to have full functionality locally (e.g. edge functions, blob store), please ensure you have an up-to-date version of Netlify CLI. Run:
+## Desarrollo local
 
+```bash
+npm install
+netlify dev   # emula Netlify Blobs y las variables de entorno
 ```
-npm install netlify-cli@latest -g
-```
-
-3. Link your local repository to the deployed Netlify site. This will ensure you're using the same runtime version for both local development and your deployed site.
-
-```
-netlify link
-```
-
-4. Then, run the Astro.js development server via Netlify CLI:
-
-```
-netlify dev
-```
-
-If your browser doesn't navigate to the site automatically, visit [localhost:8888](http://localhost:8888).

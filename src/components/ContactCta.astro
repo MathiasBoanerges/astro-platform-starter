@@ -1,0 +1,22 @@
+---
+import { contactLinks } from '../lib/site';
+
+interface Props {
+    message?: string;
+    title?: string;
+}
+const { message, title = '¿Necesitas asesoría técnica o una cotización?' } = Astro.props;
+const { whatsapp, email } = contactLinks(message);
+---
+
+<section class="flex flex-wrap items-center justify-between gap-4 p-6 mt-12 rounded-xl bg-brand-light">
+    <div>
+        <p class="font-semibold text-ink">{title}</p>
+        <p class="text-sm text-ink/70">Nuestro equipo te ayuda a elegir el producto y la dilución adecuados.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener" class="btn">Escribir por WhatsApp</a>}
+        {email && <a href={email} class="btn-outline">Enviar correo</a>}
+        {!whatsapp && !email && <a href="/productos" class="btn">Ver catálogo</a>}
+    </div>
+</section>

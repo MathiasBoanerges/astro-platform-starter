@@ -1,0 +1,51 @@
+---
+import { marked } from 'marked';
+import Layout from '../../layouts/Layout.astro';
+import { getPostBySlug } from '../../lib/posts';
+import { getProductsByIds } from '../../lib/products';
+import ProductCard from '../../components/ProductCard.astro';
+import ContactCta from '../../components/ContactCta.astro';
+
+export const prerender = false;
+
+const post = await getPostBySlug(Astro.params.slug!);
+if (!post) return new Response('Publicación no encontrada', { status: 404 });
+
+// Contenido del artículo: el texto de blog si existe; si no, el de la primera red disponible.
+const body = post.texts.blog || post.texts.linkedin || post.texts.facebook || post.texts.instagram || post.texts.x || post.excerpt;
+// Se escapa el HTML crudo: el contenido solo puede aportar formato Markdown.
+const html = await marked.parse(body.replace(/</g, '&lt;'));
+const fmt = new Intl.DateTimeFormat('es', { dateStyle: 'long' });
+const products = (await getProductsByIds(post.productIds)).filter((p) => p.active);
+const image = post.hasImage ? `/imagenes/${post.id}.png?v=${post.updatedAt}` : undefined;
+---
+
+<Layout title={post.title} description={post.excerpt} image={image}>
+    <article class="max-w-3xl mx-auto">
+        <a href="/" class="text-sm no-underline text-brand hover:underline">← Todas las publicaciones</a>
+        <h1 class="mt-4">{post.title}</h1>
+        <time class="block mt-3 text-sm text-ink/50">{fmt.format(new Date(post.publishedAt ?? post.updatedAt))}</time>
+        {image && <img src={image} alt={post.title} class="w-full max-w-xl mx-auto mt-8 rounded-xl" />}
+        <div class="mt-8 prose-blog" set:html={html} />
+        {
+            post.hashtags.length > 0 && (
+                <p class="flex flex-wrap gap-2 mt-10">
+                    {post.hashtags.map((h) => (
+                        <span class="px-2 py-1 text-xs rounded bg-brand-light text-brand">#{h}</span>
+                    ))}
+                </p>
+            )
+        }
+        <ContactCta message={`Hola Soluquing, leí "${post.title}" y quiero información`} />
+    </article>
+    {
+        products.length > 0 && (
+            <section class="max-w-5xl mx-auto mt-14">
+                <h2 class="mb-6 text-xl">Productos mencionados</h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {products.map((product) => <ProductCard product={product} />)}
+                </div>
+            </section>
+        )
+    }
+</Layout>

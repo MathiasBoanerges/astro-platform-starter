@@ -1,21 +1,75 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContextAlert from '../components/ContextAlert.astro';
-import Markdown from '../components/Markdown.astro';
+import { listPublished } from '../lib/posts';
+import { listActiveProducts, type Product } from '../lib/products';
+import ProductCard from '../components/ProductCard.astro';
+import ContactCta from '../components/ContactCta.astro';
 
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
+export const prerender = false;
 
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
+let posts: Awaited<ReturnType<typeof listPublished>> = [];
+try {
+    posts = await listPublished();
+} catch (e) {
+    console.error('No se pudieron leer los posts', e);
+}
+let products: Product[] = [];
+try {
+    products = (await listActiveProducts()).slice(0, 6);
+} catch (e) {
+    console.error('No se pudieron leer los productos', e);
+}
+const fmt = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 ---
 
-<Layout title="Welcome to Astro.">
-    <ContextAlert class="mb-8" />
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
-    </p>
+<Layout title="Soluquing">
+    <section class="px-8 py-12 mb-12 text-white rounded-2xl bg-gradient-to-br from-brand to-brand-dark">
+        <p class="mb-2 text-sm font-semibold tracking-wider uppercase text-white/70">Soluquing</p>
+        <h1 class="max-w-2xl text-white">Conocimiento técnico en soluciones químicas</h1>
+        <p class="max-w-2xl mt-4 text-white/85">Guías, fichas prácticas y buenas prácticas de seguridad para la industria, el mantenimiento y la limpieza profesional.</p>
+        <div class="flex flex-wrap gap-3 mt-6">
+            <a href="/productos" class="btn !bg-white !text-brand hover:!bg-brand-light">Ver productos</a>
+            <a href="#publicaciones" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white no-underline border rounded-md border-white/50 hover:bg-white/10">Leer artículos</a>
+        </div>
+    </section>
+
+    <h2 id="publicaciones" class="mb-6">Publicaciones</h2>
+    {
+        posts.length === 0 ? (
+            <p class="p-8 text-center card text-ink/60">Aún no hay publicaciones. ¡Vuelve pronto!</p>
+        ) : (
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {posts.map((post) => (
+                    <a href={`/blog/${post.slug}`} class="flex flex-col overflow-hidden no-underline transition card hover:shadow-md hover:-translate-y-0.5">
+                        {post.hasImage ? (
+                            <img src={`/imagenes/${post.id}.png?v=${post.updatedAt}`} alt={post.title} class="object-cover w-full aspect-square bg-brand-light" loading="lazy" />
+                        ) : (
+                            <div class="flex items-center justify-center p-6 text-xl font-bold text-center text-white aspect-square bg-brand">{post.template.headline || post.title}</div>
+                        )}
+                        <div class="flex flex-col gap-2 p-5 grow">
+                            <time class="text-xs text-ink/50">{fmt.format(new Date(post.publishedAt ?? post.updatedAt))}</time>
+                            <h3 class="text-lg font-semibold leading-snug text-ink">{post.title}</h3>
+                            <p class="text-sm text-ink/70 line-clamp-3">{post.excerpt}</p>
+                        </div>
+                    </a>
+                ))}
+            </div>
+        )
+    }
+
+    {
+        products.length > 0 && (
+            <section class="mt-16">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+                    <h2>Nuestros productos</h2>
+                    <a href="/productos" class="text-sm font-semibold text-brand">Ver catálogo completo →</a>
+                </div>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {products.map((product) => <ProductCard product={product} />)}
+                </div>
+            </section>
+        )
+    }
+    <ContactCta />
 </Layout>
