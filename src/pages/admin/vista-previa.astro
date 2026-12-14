@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Article from '../../components/Article.astro';
+import { getPost, STATUSES } from '../../lib/posts';
+import { getProductsByIds } from '../../lib/products';
+
+export const prerender = false;
+
+// Vista previa privada (el middleware exige sesión): muestra el artículo
+// tal como se verá en el sitio, aunque todavía sea borrador.
+const id = Astro.url.searchParams.get('id');
+const post = id ? await getPost(id) : null;
+if (!post) return Astro.redirect('/admin');
+
+const products = (await getProductsByIds(post.productIds)).filter((p) => p.active);
+const image = post.hasImage ? `/imagenes/${post.id}.png?v=${post.updatedAt}` : undefined;
+const statusLabel = STATUSES.find((s) => s.id === post.status)?.label ?? post.status;
+---
+
+<Layout title={`Vista previa: ${post.title}`} admin>
+    <div class="flex flex-wrap items-center justify-between gap-3 p-4 mb-10 text-sm border rounded-lg bg-amber-50 border-amber-200 text-amber-900">
+        <span>
+            <strong>Vista previa.</strong> Así se verá este artículo en el sitio. Estado actual: <strong>{statusLabel}</strong>{
+                post.status !== 'publicado' && ' (el público todavía no lo ve)'
+            }.
+        </span>
+        <a href={`/admin/editor?id=${post.id}`} class="btn-outline no-underline">← Volver al editor</a>
+    </div>
+    <Article post={post} products={products} image={image} />
+</Layout>

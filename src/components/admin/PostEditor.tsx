@@ -120,7 +120,7 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled, pro
         }
     }
 
-    async function save() {
+    async function save(): Promise<string | null> {
         setSaving(true);
         setMessage(null);
         try {
@@ -145,11 +145,26 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled, pro
                 kind: 'ok',
                 text: data.status === 'publicado' ? `Guardado y publicado en /blog/${data.slug}` : 'Guardado.'
             });
+            return data.id as string;
         } catch (e) {
             setMessage({ kind: 'error', text: e instanceof Error ? e.message : String(e) });
+            return null;
         } finally {
             setSaving(false);
         }
+    }
+
+    // Guarda los cambios y abre el artículo tal como se verá en el sitio, aunque sea borrador.
+    // La pestaña se abre antes de guardar para que el navegador no la bloquee.
+    async function preview() {
+        const tab = window.open('about:blank', '_blank');
+        const savedId = await save();
+        if (!tab) {
+            if (savedId) setMessage({ kind: 'error', text: 'El navegador bloqueó la pestaña nueva. Permite ventanas emergentes para este sitio.' });
+            return;
+        }
+        if (savedId) tab.location.href = `/admin/vista-previa?id=${savedId}`;
+        else tab.close();
     }
 
     function download() {
@@ -185,7 +200,10 @@ export default function PostEditor({ initial, networks, statuses, aiEnabled, pro
                             </option>
                         ))}
                     </select>
-                    <button className="btn" onClick={save} disabled={saving || !title.trim()}>
+                    <button className="btn-outline" onClick={preview} disabled={saving || !title.trim()} title="Guarda y muestra el artículo como se verá en el sitio">
+                        Vista previa
+                    </button>
+                    <button className="btn" onClick={() => void save()} disabled={saving || !title.trim()}>
                         {saving ? 'Guardando…' : 'Guardar'}
                     </button>
                 </div>
